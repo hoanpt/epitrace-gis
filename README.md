@@ -34,7 +34,7 @@ Khi container `backend` khởi động, hệ thống tự động chạy `alembi
    - `FIELD_ENCRYPTION_KEY` (khóa mã hóa PII >= 32 ký tự)
    - `DEMO_MODE=true` (hoặc `false` khi vận hành chính thức, kèm `SEED_DEMO_DATA=false`)
    - `VITE_BASEMAP_STYLE_URL=offline-grid` (mặc định an toàn không gửi dữ liệu ra ngoài, hoặc URL style nội bộ được phê duyệt)
-3. Gán tên miền (Domain) trong Coolify vào dịch vụ `frontend` cổng `80` (Nginx tự động phục vụ SPA và chuyển tiếp `/api/*` sang `backend:8000`).
+3. Gán tên miền (Domain) trong Coolify vào dịch vụ `frontend` cổng `80` (Nginx tự động phục vụ SPA và chuyển tiếp `/api/*` sang `backend:8000`). File `docker-compose.yml` dùng `expose: ["80"]` nên không xung đột cổng host trên Coolify, còn chạy cục bộ `docker compose up` sẽ tự động dùng `docker-compose.override.yml` ánh xạ `${APP_PORT:-8080}:80`.
 
 ## Tài khoản DEMO mặc định (Mật khẩu: `Demo@12345`)
 | Tên đăng nhập | Vai trò | Đơn vị | Mục đích kiểm thử |
