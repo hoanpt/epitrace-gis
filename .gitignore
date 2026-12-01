@@ -1,0 +1,16 @@
+.env
+.venv/
+backend/.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.db
+*.sqlite
+*.sqlite3
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+frontend/playwright-report/
+frontend/test-results/
+.pytest_cache/
+.coverage
