@@ -116,6 +116,9 @@ def create_exposure(
     target = db.query(Person).filter(Person.id == payload.target_person_id).first()
     if not target:
         raise HTTPException(status_code=404, detail="Không tìm thấy người tiếp xúc mục tiêu.")
+    assert_org_access(db, current, target.organization_id, entity_type="person", entity_id=str(target.id), request=request)
+    if payload.verification_status == "verified":
+        require_permission(db, current, "exposure:verify", entity_type="exposure", request=request)
 
     exp = Exposure(
         id=uuid.uuid4(),
@@ -324,6 +327,8 @@ def add_daily_monitoring(
     if not f:
         raise HTTPException(status_code=404, detail="Không tìm thấy hồ sơ theo dõi tiếp xúc.")
     assert_org_access(db, current, f.organization_id, entity_type="contact_followup", entity_id=str(f.id), request=request)
+    if f.monitoring_status == "converted_to_case":
+        raise HTTPException(status_code=400, detail="Hồ sơ theo dõi này đã được chuyển đổi thành ca bệnh trước đó.")
 
     is_febrile = payload.temperature_c is not None and payload.temperature_c >= 38.5
     has_sym = payload.has_symptoms or is_febrile or len(payload.symptoms_list) > 0
@@ -435,6 +440,8 @@ def convert_followup_to_case(
     if not f:
         raise HTTPException(status_code=404, detail="Không tìm thấy hồ sơ theo dõi tiếp xúc.")
     assert_org_access(db, current, f.organization_id, entity_type="contact_followup", entity_id=str(f.id), request=request)
+    if f.monitoring_status == "converted_to_case":
+        raise HTTPException(status_code=400, detail="Hồ sơ theo dõi này đã được chuyển đổi thành ca bệnh trước đó.")
 
     person = db.query(Person).filter(Person.id == f.person_id).first()
     outbreak = db.query(Outbreak).filter(Outbreak.id == f.outbreak_id).first()

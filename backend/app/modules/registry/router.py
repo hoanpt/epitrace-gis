@@ -271,6 +271,21 @@ def create_case(
         raise HTTPException(status_code=404, detail="Không tìm thấy ổ dịch.")
     assert_org_access(db, current, outbreak.organization_id, entity_type="outbreak", entity_id=str(outbreak.id), request=request)
 
+    existing_active = (
+        db.query(Case)
+        .filter(
+            Case.person_id == person.id,
+            Case.outbreak_id == outbreak.id,
+            Case.classification != "discarded",
+        )
+        .first()
+    )
+    if existing_active:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Cá nhân này đã có hồ sơ ca bệnh ({existing_active.case_code}) trong cùng ổ dịch.",
+        )
+
     rule = outbreak.active_rule_version
     onset_utc = ensure_utc(payload.symptom_onset_at)
     inf_start = None

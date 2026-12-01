@@ -159,6 +159,10 @@ def create_location_visit(
     if not person:
         raise HTTPException(status_code=404, detail="Không tìm thấy hồ sơ cá nhân.")
     assert_org_access(db, current, person.organization_id, entity_type="person", entity_id=str(person.id), request=request)
+    loc = db.query(Location).filter(Location.id == payload.location_id).first()
+    if not loc:
+        raise HTTPException(status_code=404, detail="Không tìm thấy địa điểm.")
+    assert_org_access(db, current, loc.organization_id, entity_type="location", entity_id=str(loc.id), request=request)
 
     visit = LocationVisit(
         id=uuid.uuid4(),

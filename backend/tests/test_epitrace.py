@@ -303,3 +303,53 @@ def test_alembic_migration_and_docker_compose_files(tmp_path):
     assert (root / "docker-compose.yml").exists()
     assert (root / "backend" / "Dockerfile").exists()
     assert (root / "frontend" / "Dockerfile").exists()
+
+
+def test_validation_and_integrity_constraints(client, db_session):
+    """TC-15: Enforce self-exposure guard, time ordering, coordinate bounds, and double-conversion guard."""
+    token = login_token(client, "truongnhom_hcm")
+    c1 = db_session.query(Case).filter(Case.case_code == "MPX-0001").first()
+    loc = db_session.query(Location).first()
+
+    # 1. Self-exposure must be rejected (422)
+    self_exp = client.post(
+        "/api/v1/exposures",
+        json={
+            "outbreak_id": str(c1.outbreak_id),
+            "source_person_id": str(c1.person_id),
+            "target_person_id": str(c1.person_id),
+            "exposure_type": "direct_physical",
+        },
+        headers=_auth(token),
+    )
+    assert self_exp.status_code == 422
+
+    # 2. Departed before arrived must be rejected (422)
+    bad_visit = client.post(
+        "/api/v1/location-visits",
+        json={
+            "person_id": str(c1.person_id),
+            "location_id": str(loc.id),
+            "arrived_at": "2026-11-20T12:00:00+07:00",
+            "departed_at": "2026-11-20T10:00:00+07:00",
+        },
+        headers=_auth(token),
+    )
+    assert bad_visit.status_code == 422
+
+    # 3. Invalid coordinates must be rejected (422)
+    bad_loc = client.post(
+        "/api/v1/locations",
+        json={"name": "Tọa độ sai", "location_type": "venue", "latitude": 120.0, "longitude": 106.7},
+        headers=_auth(token),
+    )
+    assert bad_loc.status_code == 422
+
+    # 4. Double conversion of already-converted followup must be rejected (400)
+    converted_fu = db_session.query(ContactFollowup).filter(ContactFollowup.monitoring_status == "converted_to_case").first()
+    dup_conv = client.post(
+        f"/api/v1/followups/{converted_fu.id}/convert-to-case",
+        json={"classification": "suspected"},
+        headers=_auth(token),
+    )
+    assert dup_conv.status_code == 400
