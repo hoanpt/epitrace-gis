@@ -252,7 +252,7 @@ export function GuideModal({ open, onClose, onNavigate, isAuthenticated = false 
                       )}
                     </div>
                     <p className="text-slate-700">
-                      <b>Tình huống:</b> Hội thảo Sao Mai (<code>SK-0001</code>) kết nối nhiều người (<code>MPX-0001</code>, <code>MPX-0003</code>, <code>MPX-0004</code>, <code>NG-0013</code>). Sau đó <b>NG-0013</b> phơi nhiễm thêm lần 2 với <b>MPX-0003</b> muộn hơn 12 ngày.
+                      <b>Tình huống:</b> Hội thảo Cầu Rồng (<code>SK-0001</code>) kết nối nhiều người (<code>MPX-0001</code>, <code>MPX-0003</code>, <code>MPX-0004</code>, <code>NG-0013</code>). Sau đó <b>NG-0013</b> phơi nhiễm thêm lần 2 với <b>MPX-0003</b> muộn hơn 12 ngày.
                     </p>
                     <p className="text-slate-600">
                       <b>Hệ thống vận hành:</b> Một người giữ đồng thời nhiều bản ghi <code>exposures</code> không ghi đè; khi xác minh phơi nhiễm mới muộn hơn, hệ thống <b>tự đặt lại hạn 21 ngày</b> tính từ mốc mới và ghi <code>FOLLOWUP_DEADLINE_RECALCULATED</code> vào nhật ký kiểm toán. Kèm phát hiện 2 cặp nghi trùng lặp ở tab <i>Trùng lặp</i>.
@@ -290,7 +290,7 @@ export function GuideModal({ open, onClose, onNavigate, isAuthenticated = false 
                       )}
                     </div>
                     <p className="text-slate-700">
-                      <b>Tình huống:</b> Người tiếp xúc sốt <code>≥ 38.5°C</code> được chuyển thành ca xác định <b>MPX-0006</b>; đồng thời có ca <b>MPX-0012</b> thuộc CDC Hà Nội (<code>ORG-HN</code>) nằm ngoài phạm vi CDC TP.HCM (<code>ORG-HCM</code>).
+                      <b>Tình huống:</b> Người tiếp xúc sốt <code>≥ 38.5°C</code> được chuyển thành ca xác định <b>MPX-0006</b>; đồng thời có ca <b>MPX-0012</b> thuộc cụm giám sát độc lập Hòa Vang (<code>ORG-HV</code>, Đà Nẵng) nằm ngoài phạm vi CDC Đà Nẵng (<code>ORG-DN</code>).
                     </p>
                     <p className="text-slate-600">
                       <b>Hệ thống vận hành:</b> Bật cờ leo thang + cảnh báo khẩn; chuyển đổi sang ca bệnh nhưng <b>bảo toàn nguyên vẹn mọi liên kết phơi nhiễm cũ</b>; khi chọn <b>MPX-0006</b> làm F0 mới trên đồ thị, toàn bộ bậc F1..Fn tự đảo lại động. Mọi truy cập chéo đơn vị hoặc xuất linelist trái quyền bị chặn <code>403</code> và ghi <code>audit_logs</code>.
@@ -336,7 +336,7 @@ export function GuideModal({ open, onClose, onNavigate, isAuthenticated = false 
                     <div className="font-bold text-slate-900">Khung Phải — Hồ sơ chi tiết &amp; Thẩm định phơi nhiễm</div>
                     <ul className="list-disc pl-4 space-y-1 text-slate-700">
                       <li><b>Dòng thời gian di chuyển:</b> Liệt kê từng lượt đến của <code>MPX-0001</code> kèm nhãn <code>Báo cáo</code> / <code>Suy diễn</code> và độ chính xác thời gian.</li>
-                      <li><b>Nút <code>Xác minh</code> / <code>Chưa rõ</code> / <code>Từ chối</code>:</b> Thử chọn <code>NG-0021</code> để thấy ứng viên phơi nhiễm tại Phòng khám Ánh Dương đang chờ duyệt; khi bấm <code>Xác minh</code>, hệ thống tự động tạo/cập nhật theo dõi 21 ngày; khi bấm <code>Từ chối</code>, bắt buộc nhập lý do.</li>
+                      <li><b>Nút <code>Xác minh</code> / <code>Chưa rõ</code> / <code>Từ chối</code>:</b> Thử chọn <code>NG-0021</code> để thấy ứng viên phơi nhiễm tại Phòng khám Sông Hàn đang chờ duyệt; khi bấm <code>Xác minh</code>, hệ thống tự động tạo/cập nhật theo dõi 21 ngày; khi bấm <code>Từ chối</code>, bắt buộc nhập lý do.</li>
                     </ul>
                   </Card>
                 </div>
@@ -447,7 +447,7 @@ export function GuideModal({ open, onClose, onNavigate, isAuthenticated = false 
                 <Card className="p-3.5 text-xs space-y-2">
                   <ul className="list-disc pl-4 space-y-1.5 text-slate-700">
                     <li><b>Biểu đồ Apache ECharts:</b> Đường cong dịch theo ngày khởi phát (múi giờ <code>Asia/Ho_Chi_Minh</code>) và phân bố ca theo địa bàn hành chính.</li>
-                    <li><b>Nút <code>Xuất tổng hợp (CSV)</code> &amp; <code>Xuất danh sách ca phi định danh</code>:</b> Tài khoản Giám sát (<code>giam_sat_hcm</code>) chỉ xuất được báo cáo tổng hợp; nếu cố gọi API xuất linelist chi tiết sẽ bị chặn <code>403 Forbidden</code> và ghi nhật ký kiểm toán.</li>
+                    <li><b>Nút <code>Xuất tổng hợp (CSV)</code> &amp; <code>Xuất danh sách ca phi định danh</code>:</b> Tài khoản Giám sát (<code>giam_sat_dn</code>) chỉ xuất được báo cáo tổng hợp; nếu cố gọi API xuất linelist chi tiết sẽ bị chặn <code>403 Forbidden</code> và ghi nhật ký kiểm toán.</li>
                     <li><b>Nút <code>Đã tiếp nhận</code> (Cảnh báo) &amp; <code>Hoàn tất</code> (Nhiệm vụ):</b> Điều phối xử lý cảnh báo người tiếp xúc sốt 38.7°C (<code>NG-0015</code>) và nhiệm vụ điều tra ca chưa rõ nguồn (<code>MPX-0007</code>).</li>
                   </ul>
                 </Card>

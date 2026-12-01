@@ -24,8 +24,8 @@ describe("EpiTrace GIS Vietnamese UI & Formatting", () => {
       </AppProvider>
     );
     expect(screen.getByText("Đăng nhập hệ thống")).toBeInTheDocument();
-    expect(screen.getByText("Trưởng nhóm dịch tễ (CDC TP.HCM)")).toBeInTheDocument();
-    expect(screen.getByText("Điều tra viên dịch tễ (CDC TP.HCM)")).toBeInTheDocument();
+    expect(screen.getByText("Trưởng nhóm dịch tễ (CDC Đà Nẵng)")).toBeInTheDocument();
+    expect(screen.getByText("Điều tra viên dịch tễ (CDC Đà Nẵng)")).toBeInTheDocument();
   });
 
   it("formats UTC timestamps in Asia/Ho_Chi_Minh (+07:00) and maps Vietnamese labels", () => {

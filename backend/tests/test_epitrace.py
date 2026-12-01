@@ -4,7 +4,7 @@ from alembic.config import Config
 from alembic import command
 
 from app.core.timezone import VN_TZ, format_vn_iso, vn_end_of_day_after
-from app.models.entities import AuditLog, Case, ContactFollowup, Disease, DiseaseRuleVersion, Exposure, Location, LocationVisit, Outbreak, Person
+from app.models.entities import Case, ContactFollowup, Disease, DiseaseRuleVersion, Exposure, Location, Outbreak, Person
 from tests.conftest import login_token
 
 
@@ -26,7 +26,7 @@ def test_demo_dataset_counts(client):
 
 def test_person_with_several_exposures(client, db_session):
     """TC-01: One person with several verified/pending exposures from different sources."""
-    token = login_token(client, "dieutravien_hcm")
+    token = login_token(client, "dieutravien_dn")
     p13 = db_session.query(Person).filter(Person.person_code == "NG-0013").first()
     resp = client.get(f"/api/v1/exposures?person_id={p13.id}", headers=_auth(token))
     assert resp.status_code == 200
@@ -38,8 +38,7 @@ def test_person_with_several_exposures(client, db_session):
 
 def test_contact_to_case_preserves_relationships(client, db_session):
     """TC-02: Contact-to-case conversion preserves all previous exposure relationships."""
-    token = login_token(client, "dieutravien_hcm")
-    # Pick NG-0014 (active contact with verified exposure)
+    token = login_token(client, "dieutravien_dn")
     p14 = db_session.query(Person).filter(Person.person_code == "NG-0014").first()
     fu = db_session.query(ContactFollowup).filter(ContactFollowup.person_id == p14.id).first()
     exps_before = db_session.query(Exposure).filter(Exposure.target_person_id == p14.id).all()
@@ -62,7 +61,7 @@ def test_contact_to_case_preserves_relationships(client, db_session):
 
 def test_dynamic_f_level_changes_on_root_switch(client, db_session):
     """TC-03: Dynamic F0..Fn graph degrees change when selecting another root case."""
-    token = login_token(client, "dieutravien_hcm")
+    token = login_token(client, "dieutravien_dn")
     c1 = db_session.query(Case).filter(Case.case_code == "MPX-0001").first()
     c3 = db_session.query(Case).filter(Case.case_code == "MPX-0003").first()
 
@@ -80,12 +79,11 @@ def test_dynamic_f_level_changes_on_root_switch(client, db_session):
 
 def test_cyclic_graph_traversal(client, db_session):
     """TC-04: BFS terminates cleanly on cyclic exposure graphs and preserves cycle edges."""
-    token = login_token(client, "dieutravien_hcm")
+    token = login_token(client, "dieutravien_dn")
     c1 = db_session.query(Case).filter(Case.case_code == "MPX-0001").first()
     c3 = db_session.query(Case).filter(Case.case_code == "MPX-0003").first()
     c5 = db_session.query(Case).filter(Case.case_code == "MPX-0005").first()
 
-    # Demo has c1 -> c3 -> c5 -> c1 cycle!
     resp = client.get(f"/api/v1/graph?root_case_id={c1.id}&max_depth=5", headers=_auth(token))
     assert resp.status_code == 200
     graph = resp.json()
@@ -93,7 +91,6 @@ def test_cyclic_graph_traversal(client, db_session):
     assert str(c1.person_id) in node_pids
     assert str(c3.person_id) in node_pids
     assert str(c5.person_id) in node_pids
-    # Cycle edge back to c1 exists
     assert any(
         e["source"] == f"person:{c5.person_id}" and e["target"] == f"person:{c1.person_id}"
         for e in graph["edges"]
@@ -102,8 +99,8 @@ def test_cyclic_graph_traversal(client, db_session):
 
 def test_spatial_overlap_without_qualifying_exposure(client, db_session):
     """TC-05: Same venue in different rooms/sublocations does NOT auto-confirm exposure and records rejection."""
-    token = login_token(client, "truongnhom_hcm")
-    outbreak = db_session.query(Outbreak).filter(Outbreak.code == "OD-MPX-HCM-2026").first()
+    token = login_token(client, "truongnhom_dn")
+    outbreak = db_session.query(Outbreak).filter(Outbreak.code == "OD-MPX-DN-2026").first()
     resp = client.post(
         "/api/v1/spatial-temporal/analyze",
         json={"outbreak_id": str(outbreak.id), "distance_threshold_m": 100.0, "persist_candidates": False},
@@ -111,9 +108,8 @@ def test_spatial_overlap_without_qualifying_exposure(client, db_session):
     )
     assert resp.status_code == 200
     candidates = resp.json()["candidates"]
-    # MPX-0003 and MPX-0011 both visited Hotel DD-0007 in different rooms -> sublocation_conflict & previously_rejected
     hotel_match = [
-        c for c in candidates if c["source_case_code"] == "MPX-0003" and "Khách sạn Bến Thành" in c["location_name"]
+        c for c in candidates if c["source_case_code"] == "MPX-0003" and "Khách sạn Mỹ Khê" in c["location_name"]
     ]
     assert len(hotel_match) >= 1
     assert hotel_match[0]["sublocation_conflict"] is True
@@ -123,8 +119,8 @@ def test_spatial_overlap_without_qualifying_exposure(client, db_session):
 
 def test_unknown_or_incomplete_time_yields_uncertain(client, db_session):
     """TC-06: Missing / day_only time information produces 'uncertain', never definitive positive/negative."""
-    token = login_token(client, "truongnhom_hcm")
-    outbreak = db_session.query(Outbreak).filter(Outbreak.code == "OD-MPX-HCM-2026").first()
+    token = login_token(client, "truongnhom_dn")
+    outbreak = db_session.query(Outbreak).filter(Outbreak.code == "OD-MPX-DN-2026").first()
     resp = client.post(
         "/api/v1/spatial-temporal/analyze",
         json={"outbreak_id": str(outbreak.id), "distance_threshold_m": 100.0, "persist_candidates": False},
@@ -140,7 +136,7 @@ def test_unknown_or_incomplete_time_yields_uncertain(client, db_session):
 
 def test_recalculation_after_new_qualifying_exposure(client, db_session):
     """TC-07: Verifying a newer qualifying exposure resets the 21-day monitoring deadline."""
-    token = login_token(client, "truongnhom_hcm")
+    token = login_token(client, "truongnhom_dn")
     p14 = db_session.query(Person).filter(Person.person_code == "NG-0014").first()
     c1 = db_session.query(Case).filter(Case.case_code == "MPX-0001").first()
     fu = db_session.query(ContactFollowup).filter(ContactFollowup.person_id == p14.id).first()
@@ -171,13 +167,12 @@ def test_recalculation_after_new_qualifying_exposure(client, db_session):
 
 def test_rule_version_draft_vs_approved_and_history(client, db_session):
     """TC-08: Draft rules cannot be activated operationally until approved; historical rule versions are preserved."""
-    token = login_token(client, "truongnhom_hcm")
+    token = login_token(client, "truongnhom_dn")
     mpox = db_session.query(Disease).filter(Disease.code == "mpox").first()
     draft_rule = db_session.query(DiseaseRuleVersion).filter(DiseaseRuleVersion.version_code == "mpox-v1.0-draft").first()
     old_case = db_session.query(Case).filter(Case.case_code == "MPX-0001").first()
     old_rule_id = old_case.rule_version_id
 
-    # Attempt to create outbreak with draft rule -> MUST fail 400
     bad_ob = client.post(
         "/api/v1/outbreaks",
         json={
@@ -191,7 +186,6 @@ def test_rule_version_draft_vs_approved_and_history(client, db_session):
     )
     assert bad_ob.status_code == 400
 
-    # Approve the draft rule, then activate outbreak
     app_resp = client.post(
         f"/api/v1/rules/{draft_rule.id}/approve",
         json={"approval_notes": "Phê duyệt kiểm thử", "retire_previous": False},
@@ -212,64 +206,61 @@ def test_rule_version_draft_vs_approved_and_history(client, db_session):
         headers=_auth(token),
     )
     assert ok_ob.status_code == 201
-    # Old case keeps historical rule_version_id
     db_session.refresh(old_case)
     assert old_case.rule_version_id == old_rule_id
 
 
 def test_timezone_asia_ho_chi_minh(client, db_session):
     """TC-09: Timestamps are stored timezone-aware and formatted in Asia/Ho_Chi_Minh (+07:00)."""
-    token = login_token(client, "dieutravien_hcm")
+    token = login_token(client, "dieutravien_dn")
     cases = client.get("/api/v1/cases", headers=_auth(token)).json()
     assert cases[0]["symptom_onset_at"].endswith("+07:00")
-    dt_utc_midnight = datetime(2026, 11, 20, 18, 0, 0)  # 01:00 next day in VN (+07:00)
+    dt_utc_midnight = datetime(2026, 11, 20, 18, 0, 0)
     formatted = format_vn_iso(dt_utc_midnight)
     assert formatted.startswith("2026-11-21T01:00:00+07:00")
 
 
 def test_unauthorized_cross_org_record_access(client, db_session):
-    """TC-10: Investigator in HCMC cannot access Hanoi organization's case record."""
-    token_hcm = login_token(client, "dieutravien_hcm")
-    hn_case = db_session.query(Case).filter(Case.case_code == "MPX-0012").first()
+    """TC-10: Investigator in CDC Da Nang cannot access isolated Hoa Vang (Da Nang) organization's case record."""
+    token_dn = login_token(client, "dieutravien_dn")
+    hv_case = db_session.query(Case).filter(Case.case_code == "MPX-0012").first()
 
-    resp = client.get(f"/api/v1/cases/{hn_case.id}", headers=_auth(token_hcm))
+    resp = client.get(f"/api/v1/cases/{hv_case.id}", headers=_auth(token_dn))
     assert resp.status_code == 403
 
-    # Viewer cannot read PII either
-    token_viewer = login_token(client, "giam_sat_hcm")
+    token_viewer = login_token(client, "giam_sat_dn")
     resp_viewer = client.get("/api/v1/persons", headers=_auth(token_viewer))
     assert resp_viewer.status_code == 403
 
 
 def test_unauthorized_map_data_access(client, db_session):
     """TC-11: Viewer or cross-org user is denied detailed map workspace access."""
-    token_viewer = login_token(client, "giam_sat_hcm")
+    token_viewer = login_token(client, "giam_sat_dn")
     resp_v = client.get("/api/v1/gis/workspace", headers=_auth(token_viewer))
     assert resp_v.status_code == 403
 
-    token_hn = login_token(client, "dieutravien_hn")
-    hcm_case = db_session.query(Case).filter(Case.case_code == "MPX-0001").first()
+    token_hv = login_token(client, "dieutravien_hv")
+    dn_case = db_session.query(Case).filter(Case.case_code == "MPX-0001").first()
     resp_cross = client.get(
-        f"/api/v1/gis/workspace?organization_id={hcm_case.organization_id}",
-        headers=_auth(token_hn),
+        f"/api/v1/gis/workspace?organization_id={dn_case.organization_id}",
+        headers=_auth(token_hv),
     )
     assert resp_cross.status_code == 403
 
 
 def test_unauthorized_export_attempts(client, db_session):
     """TC-12: Viewer attempting linelist export is blocked (403) and logged."""
-    token_viewer = login_token(client, "giam_sat_hcm")
+    token_viewer = login_token(client, "giam_sat_dn")
     resp = client.get("/api/v1/reports/export?scope=linelist", headers=_auth(token_viewer))
     assert resp.status_code == 403
 
-    # Summary export IS allowed for viewer (de-identified aggregate)
     resp_ok = client.get("/api/v1/reports/export?scope=summary", headers=_auth(token_viewer))
     assert resp_ok.status_code == 200
 
 
 def test_audit_logging_on_actions_and_denials(client, db_session):
     """TC-13: Security denials and clinical updates are persisted in audit_logs."""
-    token_viewer = login_token(client, "giam_sat_hcm")
+    token_viewer = login_token(client, "giam_sat_dn")
     client.get("/api/v1/reports/export?scope=linelist", headers=_auth(token_viewer))
     client.get("/api/v1/gis/workspace", headers=_auth(token_viewer))
 
@@ -307,11 +298,10 @@ def test_alembic_migration_and_docker_compose_files(tmp_path):
 
 def test_validation_and_integrity_constraints(client, db_session):
     """TC-15: Enforce self-exposure guard, time ordering, coordinate bounds, and double-conversion guard."""
-    token = login_token(client, "truongnhom_hcm")
+    token = login_token(client, "truongnhom_dn")
     c1 = db_session.query(Case).filter(Case.case_code == "MPX-0001").first()
     loc = db_session.query(Location).first()
 
-    # 1. Self-exposure must be rejected (422)
     self_exp = client.post(
         "/api/v1/exposures",
         json={
@@ -324,7 +314,6 @@ def test_validation_and_integrity_constraints(client, db_session):
     )
     assert self_exp.status_code == 422
 
-    # 2. Departed before arrived must be rejected (422)
     bad_visit = client.post(
         "/api/v1/location-visits",
         json={
@@ -337,15 +326,13 @@ def test_validation_and_integrity_constraints(client, db_session):
     )
     assert bad_visit.status_code == 422
 
-    # 3. Invalid coordinates must be rejected (422)
     bad_loc = client.post(
         "/api/v1/locations",
-        json={"name": "Tọa độ sai", "location_type": "venue", "latitude": 120.0, "longitude": 106.7},
+        json={"name": "Tọa độ sai", "location_type": "venue", "latitude": 120.0, "longitude": 108.2},
         headers=_auth(token),
     )
     assert bad_loc.status_code == 422
 
-    # 4. Double conversion of already-converted followup must be rejected (400)
     converted_fu = db_session.query(ContactFollowup).filter(ContactFollowup.monitoring_status == "converted_to_case").first()
     dup_conv = client.post(
         f"/api/v1/followups/{converted_fu.id}/convert-to-case",

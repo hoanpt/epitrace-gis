@@ -166,8 +166,8 @@ export function GisWorkspacePage() {
     const map = new maplibregl.Map({
       container: mapContainerRef.current,
       style: getBasemapStyle(),
-      center: [106.7009, 10.785],
-      zoom: 11.4,
+      center: [108.2022, 16.0544],
+      zoom: 11.8,
     });
     map.addControl(new maplibregl.NavigationControl(), "top-right");
 

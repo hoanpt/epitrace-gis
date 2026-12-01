@@ -36,15 +36,15 @@ Khi container `backend` khởi động, hệ thống tự động chạy `alembi
    - `VITE_BASEMAP_STYLE_URL=offline-grid` (mặc định an toàn không gửi dữ liệu ra ngoài, hoặc URL style nội bộ được phê duyệt)
 3. Gán tên miền (Domain) trong Coolify vào dịch vụ `frontend` cổng `80` (Nginx tự động phục vụ SPA và chuyển tiếp `/api/*` sang `backend:8000`). File `docker-compose.yml` dùng `expose: ["80"]` nên không xung đột cổng host trên Coolify, còn chạy cục bộ `docker compose up` sẽ tự động dùng `docker-compose.override.yml` ánh xạ `${APP_PORT:-8080}:80`.
 
-## Tài khoản DEMO mặc định (Mật khẩu: `Demo@12345`)
+## Tài khoản DEMO mặc định — Địa bàn TP. Đà Nẵng (Mật khẩu: `Demo@12345`)
 | Tên đăng nhập | Vai trò | Đơn vị | Mục đích kiểm thử |
 |---|---|---|---|
-| `truongnhom_hcm` | Trưởng nhóm dịch tễ | CDC TP.HCM | Phê duyệt quy tắc bệnh, thẩm định phơi nhiễm, ghi đè thời hạn |
-| `dieutravien_hcm` | Điều tra viên dịch tễ | CDC TP.HCM | Điều tra ca, GIS 3 khung, theo dõi 21 ngày, chuyển tiếp xúc thành ca |
-| `xetnghiem_hcm` | Cán bộ xét nghiệm | CDC TP.HCM | Nhập kết quả Real-time PCR |
-| `giam_sat_hcm` | Giám sát tổng hợp (Viewer) | CDC TP.HCM | Chỉ xem Dashboard phi định danh; bị chặn PII, GIS chi tiết & xuất linelist |
-| `dieutravien_hn` | Điều tra viên dịch tễ | CDC Hà Nội | Kiểm thử cách ly dữ liệu theo đơn vị |
-| `admin` | Quản trị hệ thống | Cục YTDP | Toàn quyền và xem nhật ký kiểm toán `audit_logs` |
+| `truongnhom_dn` | Trưởng nhóm dịch tễ | CDC Đà Nẵng | Phê duyệt quy tắc bệnh, thẩm định phơi nhiễm, ghi đè thời hạn |
+| `dieutravien_dn` | Điều tra viên dịch tễ | CDC Đà Nẵng | Điều tra ca, GIS 3 khung, theo dõi 21 ngày, chuyển tiếp xúc thành ca |
+| `xetnghiem_dn` | Cán bộ xét nghiệm | CDC Đà Nẵng | Nhập kết quả Real-time PCR |
+| `giam_sat_dn` | Giám sát tổng hợp (Viewer) | CDC Đà Nẵng | Chỉ xem Dashboard phi định danh; bị chặn PII, GIS chi tiết & xuất linelist |
+| `dieutravien_hv` | Điều tra viên dịch tễ | TTYT Hòa Vang (Đà Nẵng) | Kiểm thử cách ly dữ liệu theo đơn vị độc lập |
+| `admin` | Quản trị hệ thống | Sở Y tế Đà Nẵng | Toàn quyền và xem nhật ký kiểm toán `audit_logs` |
 
 ## Phát triển cục bộ & Chạy kiểm thử tự động
 

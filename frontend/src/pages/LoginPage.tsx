@@ -6,17 +6,17 @@ import { GuideModal } from "@/components/GuideModal";
 import { Button, Card } from "@/components/ui/Primitives";
 
 const DEMO_ACCOUNTS = [
-  { username: "truongnhom_hcm", label: "Trưởng nhóm dịch tễ (CDC TP.HCM)", role: "Phê duyệt quy tắc & thẩm định" },
-  { username: "dieutravien_hcm", label: "Điều tra viên dịch tễ (CDC TP.HCM)", role: "Điều tra ca, GIS & theo dõi 21 ngày" },
-  { username: "xetnghiem_hcm", label: "Cán bộ xét nghiệm (CDC TP.HCM)", role: "Nhập kết quả Real-time PCR" },
-  { username: "giam_sat_hcm", label: "Giám sát tổng hợp (Chỉ xem)", role: "Chỉ xem Dashboard phi định danh" },
-  { username: "dieutravien_hn", label: "Điều tra viên (CDC Hà Nội)", role: "Kiểm thử phân tách đơn vị" },
-  { username: "admin", label: "Quản trị hệ thống", role: "Toàn quyền & Nhật ký kiểm toán" },
+  { username: "truongnhom_dn", label: "Trưởng nhóm dịch tễ (CDC Đà Nẵng)", role: "Phê duyệt quy tắc & thẩm định" },
+  { username: "dieutravien_dn", label: "Điều tra viên dịch tễ (CDC Đà Nẵng)", role: "Điều tra ca, GIS & theo dõi 21 ngày" },
+  { username: "xetnghiem_dn", label: "Cán bộ xét nghiệm (CDC Đà Nẵng)", role: "Nhập kết quả Real-time PCR" },
+  { username: "giam_sat_dn", label: "Giám sát tổng hợp (CDC Đà Nẵng)", role: "Chỉ xem Dashboard phi định danh" },
+  { username: "dieutravien_hv", label: "Điều tra viên (TTYT Hòa Vang - ĐN)", role: "Kiểm thử phân tách đơn vị" },
+  { username: "admin", label: "Quản trị hệ thống (Sở Y tế ĐN)", role: "Toàn quyền & Nhật ký kiểm toán" },
 ];
 
 export function LoginPage() {
   const { loginWithCredentials } = useApp();
-  const [username, setUsername] = useState("truongnhom_hcm");
+  const [username, setUsername] = useState("truongnhom_dn");
   const [password, setPassword] = useState("Demo@12345");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
