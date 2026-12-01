@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Activity, BarChart3, ClipboardList, GitFork, LogOut, Map, Radar } from "lucide-react";
+import { Activity, BarChart3, BookOpen, ClipboardList, GitFork, LogOut, Map, Radar } from "lucide-react";
 import { AppProvider, useApp } from "@/context/AppContext";
 import { DemoBanner } from "@/components/DemoBanner";
+import { GuideModal, GuideTabTarget } from "@/components/GuideModal";
 import { LoginPage } from "@/pages/LoginPage";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { GisWorkspacePage } from "@/pages/GisWorkspacePage";
@@ -10,11 +11,12 @@ import { CasesFollowupPage } from "@/pages/CasesFollowupPage";
 import { AnalysisRulesAuditPage } from "@/pages/AnalysisRulesAuditPage";
 import { Badge, Button } from "@/components/ui/Primitives";
 
-type NavId = "gis" | "graph" | "cases" | "analysis" | "dashboard";
+type NavId = GuideTabTarget;
 
 function MainShell() {
   const { user, loadingAuth, logout, hasPermission } = useApp();
   const [nav, setNav] = useState<NavId>("gis");
+  const [guideOpen, setGuideOpen] = useState(false);
 
   if (loadingAuth) {
     return (
@@ -72,6 +74,14 @@ function MainShell() {
         </div>
 
         <div className="flex items-center gap-2.5 text-xs">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => setGuideOpen(true)}
+            className="border-teal-300 bg-teal-50 text-teal-900 hover:bg-teal-100"
+          >
+            <BookOpen className="h-3.5 w-3.5" /> Hướng dẫn
+          </Button>
           <div className="text-right hidden sm:block">
             <div className="font-semibold text-slate-900">{user.full_name}</div>
             <div className="text-[11px] text-slate-500">{user.organization_name}</div>
@@ -90,6 +100,13 @@ function MainShell() {
         {effectiveNav === "analysis" && <AnalysisRulesAuditPage />}
         {effectiveNav === "dashboard" && <DashboardPage />}
       </div>
+
+      <GuideModal
+        open={guideOpen}
+        onClose={() => setGuideOpen(false)}
+        onNavigate={(tab) => setNav(tab)}
+        isAuthenticated={true}
+      />
     </div>
   );
 }

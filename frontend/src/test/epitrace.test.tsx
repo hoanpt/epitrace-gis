@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { AppProvider } from "@/context/AppContext";
 import { DemoBanner } from "@/components/DemoBanner";
 import { LoginPage } from "@/pages/LoginPage";
@@ -34,5 +34,19 @@ describe("EpiTrace GIS Vietnamese UI & Formatting", () => {
     expect(formatted).toContain("01:00");
     expect(CLASSIFICATION_LABELS.confirmed).toBe("Ca xác định");
     expect(CLASSIFICATION_LABELS.suspected).toBe("Ca nghi ngờ");
+  });
+
+  it("opens interactive guide modal explaining deployment model and example case MPX-0001", () => {
+    render(
+      <AppProvider>
+        <LoginPage />
+      </AppProvider>
+    );
+    fireEvent.click(screen.getByRole("button", { name: /Xem hướng dẫn & mô hình triển khai/i }));
+    expect(screen.getByRole("dialog", { name: /Hướng dẫn sử dụng EpiTrace GIS/i })).toBeInTheDocument();
+    expect(screen.getByText(/Kiến trúc Modular Monolith trên Coolify/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /2\. Ca bệnh ví dụ \(MPX-0001\)/i }));
+    expect(screen.getByText(/Ca bệnh ví dụ: MPX-0001/i)).toBeInTheDocument();
   });
 });

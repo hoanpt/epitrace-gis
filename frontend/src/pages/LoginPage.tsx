@@ -1,7 +1,8 @@
 import React, { useState } from "react";
-import { ShieldCheck, Activity, Lock } from "lucide-react";
+import { ShieldCheck, Activity, Lock, BookOpen } from "lucide-react";
 import { useApp } from "@/context/AppContext";
 import { DemoBanner } from "@/components/DemoBanner";
+import { GuideModal } from "@/components/GuideModal";
 import { Button, Card } from "@/components/ui/Primitives";
 
 const DEMO_ACCOUNTS = [
@@ -19,6 +20,7 @@ export function LoginPage() {
   const [password, setPassword] = useState("Demo@12345");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -61,9 +63,19 @@ export function LoginPage() {
                 </div>
               </div>
             </div>
-            <div className="mt-6 rounded-md bg-slate-800/80 p-3 text-xs text-slate-300">
-              <div className="font-semibold text-amber-300">Múi giờ chuẩn hệ thống:</div>
-              <div>Asia/Ho_Chi_Minh (UTC+07:00) · Bệnh thí điểm: Đậu mùa khỉ (Mpox)</div>
+            <div className="mt-6 space-y-3">
+              <div className="rounded-md bg-slate-800/80 p-3 text-xs text-slate-300">
+                <div className="font-semibold text-amber-300">Múi giờ chuẩn hệ thống:</div>
+                <div>Asia/Ho_Chi_Minh (UTC+07:00) · Bệnh thí điểm: Đậu mùa khỉ (Mpox)</div>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setGuideOpen(true)}
+                className="w-full border-teal-500/60 bg-teal-950/50 text-teal-200 hover:bg-teal-900 hover:text-white"
+              >
+                <BookOpen className="h-4 w-4" /> Xem hướng dẫn &amp; mô hình triển khai
+              </Button>
             </div>
           </Card>
 
@@ -137,6 +149,7 @@ export function LoginPage() {
           </Card>
         </div>
       </div>
+      <GuideModal open={guideOpen} onClose={() => setGuideOpen(false)} isAuthenticated={false} />
     </div>
   );
 }
