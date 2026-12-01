@@ -31,6 +31,16 @@ app.add_middleware(
 )
 
 
+@app.get("/", tags=["Hệ thống"])
+def root_info():
+    return {
+        "app": settings.APP_NAME,
+        "message": "Đây là máy chủ API Backend của EpiTrace GIS. Vui lòng truy cập giao diện Web qua dịch vụ frontend (cổng 80) hoặc xem tài liệu API tại /api/docs.",
+        "docs": "/api/docs",
+        "health": "/api/v1/health",
+    }
+
+
 @app.get("/api/v1/health", tags=["Hệ thống"])
 def health_check():
     db_ok = False
