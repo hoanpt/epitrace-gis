@@ -441,7 +441,7 @@ export function CasesFollowupPage() {
           {duplicates.map((d, idx) => (
             <Card key={idx} className="p-4 text-xs space-y-2">
               <div className="font-bold text-amber-800">Ứng viên trùng lặp #{idx + 1}</div>
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div className="rounded bg-slate-50 p-2">
                   <div className="font-mono font-semibold">{d.candidate.person_code}</div>
                   <div>{d.candidate.display_name}</div>

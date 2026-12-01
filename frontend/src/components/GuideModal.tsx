@@ -39,7 +39,7 @@ type SectionId =
 
 const SECTIONS: Array<{ id: SectionId; title: string; subtitle: string; icon: any }> = [
   { id: "overview", title: "1. Mô hình triển khai & Nguyên tắc", subtitle: "Kiến trúc Coolify, PostGIS, PII", icon: Server },
-  { id: "example_case", title: "2. Ca bệnh ví dụ (MPX-0001)", subtitle: "Kịch bản mẫu xuyên suốt", icon: Activity },
+  { id: "example_case", title: "2. 4 Ví dụ theo độ phức tạp", subtitle: "Cơ bản → Trung bình → Nâng cao → Toàn trình", icon: Activity },
   { id: "gis", title: "3. Không gian GIS 3 khung", subtitle: "Bản đồ, lớp, phát lại, thẩm định", icon: Map },
   { id: "graph", title: "4. Đồ thị F0..Fn (BFS)", subtitle: "Ca gốc động, chu trình, kiểu cạnh", icon: GitFork },
   { id: "cases", title: "5. Ca bệnh & Theo dõi 21 ngày", subtitle: "Điều tra, PCR, chuyển ca", icon: ClipboardList },
@@ -111,7 +111,7 @@ export function GuideModal({ open, onClose, onNavigate, isAuthenticated = false 
         {/* Body */}
         <div className="flex flex-1 overflow-hidden flex-col md:flex-row">
           {/* Sidebar */}
-          <aside className="w-full md:w-72 border-b md:border-b-0 md:border-r border-slate-200 bg-slate-50 p-3 overflow-y-auto shrink-0">
+          <aside className="w-full md:w-72 max-h-44 md:max-h-none border-b md:border-b-0 md:border-r border-slate-200 bg-slate-50 p-3 overflow-y-auto shrink-0">
             <div className="space-y-1">
               {SECTIONS.map((s) => {
                 const Icon = s.icon;
@@ -210,43 +210,91 @@ export function GuideModal({ open, onClose, onNavigate, isAuthenticated = false 
 
             {section === "example_case" && (
               <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <Badge className="bg-red-100 text-red-800 border-red-300">Hồ sơ mẫu xuyên suốt</Badge>
-                    <h3 className="mt-1.5 text-lg font-bold text-slate-900">2. Ca bệnh ví dụ: MPX-0001 (Ca chỉ điểm F0 — DEMO)</h3>
-                  </div>
-                  {isAuthenticated && (
-                    <Button size="sm" disabled={applyingCase} onClick={() => applyExampleCaseAndGo("gis", "MPX-0001")}>
-                      Áp dụng MPX-0001 vào Không gian GIS <ArrowRight className="h-3.5 w-3.5" />
-                    </Button>
-                  )}
+                <div>
+                  <Badge className="bg-red-100 text-red-800 border-red-300">4 Cấp độ phức tạp tăng dần</Badge>
+                  <h3 className="mt-1.5 text-lg font-bold text-slate-900">
+                    2. Ví dụ ca bệnh giả định theo từng độ phức tạp
+                  </h3>
+                  <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+                    Chọn từng cấp độ từ đơn giản đến phức tạp toàn trình để thấy rõ cách các ràng buộc dịch tễ, PostGIS, đồ thị BFS và phân quyền vận hành trên dữ liệu DEMO.
+                  </p>
                 </div>
 
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Trong dữ liệu DEMO, hãy theo dõi ca bệnh <b>MPX-0001</b> (Bệnh Đậu mùa khỉ — Mpox, áp dụng quy tắc{" "}
-                  <code>mpox-v1.1-operational</code> cửa sổ 21 ngày) để hiểu toàn bộ luồng nghiệp vụ từ lúc điều tra di chuyển đến truy vết và theo dõi tiếp xúc:
-                </p>
-
-                <div className="grid gap-3 md:grid-cols-2 text-xs">
-                  <Card className="p-3.5 space-y-1.5">
-                    <div className="font-bold text-teal-800">A. Lịch sử di chuyển của MPX-0001</div>
-                    <ol className="list-decimal pl-4 space-y-1 text-slate-700">
-                      <li><b>DD-0001 (Nhà riêng Hư cấu 01):</b> Lượt đến báo cáo (<code>Báo cáo</code>).</li>
-                      <li><b>DD-0002 (Phòng khám Ánh Dương):</b> Khám tại Phòng Khám 02 (<code>Báo cáo</code>) → trùng giờ với người tiếp xúc <b>NG-0021</b>.</li>
-                      <li><b>DD-0003 / SK-0001 (Hội thảo Sao Mai):</b> Sự kiện chung có <b>MPX-0003</b>, <b>MPX-0004</b>, <b>NG-0013</b> tham gia.</li>
-                      <li><b>DD-0005 (BV Bệnh Nhiệt đới Mô phỏng):</b> Lộ trình <code>Suy diễn</code> (nét đứt tím trên bản đồ).</li>
-                    </ol>
+                <div className="space-y-3 text-xs">
+                  <Card className="p-3.5 border-emerald-200 bg-emerald-50/30 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="font-bold text-emerald-900">
+                        Mức 1 (Cơ bản) — Đơn chuỗi 1-1 &amp; Lộ trình báo cáo vs suy diễn (MPX-0001)
+                      </div>
+                      {isAuthenticated && (
+                        <Button size="sm" disabled={applyingCase} onClick={() => applyExampleCaseAndGo("gis", "MPX-0001")}>
+                          Mở MPX-0001 trên GIS <ArrowRight className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
+                    </div>
+                    <p className="text-slate-700">
+                      <b>Tình huống:</b> Ca chỉ điểm <b>MPX-0001</b> đi 4 điểm (<code>DD-0001 → DD-0002 → DD-0003 → DD-0005</code>) và tiếp xúc trực tiếp với <b>MPX-0002</b>.
+                    </p>
+                    <p className="text-slate-600">
+                      <b>Hệ thống vận hành:</b> Vẽ 3 đoạn đầu nét liền (<code>Báo cáo</code>), đoạn cuối nét đứt tím (<code>Suy diễn</code>); trên đồ thị BFS gán <code>MPX-0001 = F0</code>, <code>MPX-0002 = F1</code>; khi xác minh tiếp xúc tạo hạn theo dõi đúng 21 ngày theo <code>Asia/Ho_Chi_Minh</code>.
+                    </p>
                   </Card>
 
-                  <Card className="p-3.5 space-y-1.5">
-                    <div className="font-bold text-teal-800">B. Các ca &amp; người tiếp xúc liên quan để thử nghiệm</div>
-                    <ul className="list-disc pl-4 space-y-1 text-slate-700">
-                      <li><b>MPX-0006:</b> Trước đây là người tiếp xúc của MPX-0002, đã <b>chuyển thành ca xác định</b> nhưng vẫn giữ nguyên liên kết cũ.</li>
-                      <li><b>MPX-0007:</b> Ca bệnh có cờ <b>Chưa rõ nguồn lây</b>, đang có nhiệm vụ điều tra bổ sung.</li>
-                      <li><b>NG-0013:</b> Có <b>2 nguồn phơi nhiễm</b> (ngày -16 với MPX-0001 và ngày -4 với MPX-0003) → hạn theo dõi 21 ngày được tự động tính lại từ ngày -4.</li>
-                      <li><b>NG-0021 &amp; NG-0022:</b> Ứng viên GIS-thời gian <code>Chờ thẩm định</code> và <code>Chưa chắc chắn</code> (do thiếu giờ).</li>
-                      <li><b>MPX-0011:</b> Đến cùng khách sạn <b>DD-0007</b> với MPX-0003 nhưng khác tầng/phòng → ứng viên bị <b>Từ chối</b>.</li>
-                    </ul>
+                  <Card className="p-3.5 border-sky-200 bg-sky-50/30 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="font-bold text-sky-900">
+                        Mức 2 (Trung bình) — Sự kiện chung, Đa nguồn &amp; Phơi nhiễm lặp lại (MPX-0003 / NG-0013)
+                      </div>
+                      {isAuthenticated && (
+                        <Button size="sm" variant="outline" disabled={applyingCase} onClick={() => applyExampleCaseAndGo("cases", "MPX-0003")}>
+                          Mở MPX-0003 &amp; Theo dõi <ArrowRight className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
+                    </div>
+                    <p className="text-slate-700">
+                      <b>Tình huống:</b> Hội thảo Sao Mai (<code>SK-0001</code>) kết nối nhiều người (<code>MPX-0001</code>, <code>MPX-0003</code>, <code>MPX-0004</code>, <code>NG-0013</code>). Sau đó <b>NG-0013</b> phơi nhiễm thêm lần 2 với <b>MPX-0003</b> muộn hơn 12 ngày.
+                    </p>
+                    <p className="text-slate-600">
+                      <b>Hệ thống vận hành:</b> Một người giữ đồng thời nhiều bản ghi <code>exposures</code> không ghi đè; khi xác minh phơi nhiễm mới muộn hơn, hệ thống <b>tự đặt lại hạn 21 ngày</b> tính từ mốc mới và ghi <code>FOLLOWUP_DEADLINE_RECALCULATED</code> vào nhật ký kiểm toán. Kèm phát hiện 2 cặp nghi trùng lặp ở tab <i>Trùng lặp</i>.
+                    </p>
+                  </Card>
+
+                  <Card className="p-3.5 border-amber-200 bg-amber-50/40 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="font-bold text-amber-900">
+                        Mức 3 (Nâng cao) — Chu trình, Chưa rõ nguồn, Khác phòng &amp; Thiếu giờ (MPX-0007 / MPX-0011 / NG-0022)
+                      </div>
+                      {isAuthenticated && (
+                        <Button size="sm" variant="outline" disabled={applyingCase} onClick={() => applyExampleCaseAndGo("analysis", "MPX-0007")}>
+                          Xem Phân tích PostGIS <ArrowRight className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
+                    </div>
+                    <p className="text-slate-700">
+                      <b>Tình huống:</b> Quan hệ tạo chu trình <code>MPX-0001 → MPX-0003 → MPX-0005 → MPX-0001</code> (chiều chưa rõ); <b>MPX-0007</b> chưa tìm ra nguồn lây; <b>MPX-0011</b> đến cùng khách sạn <code>DD-0007</code> nhưng khác tầng/phòng; <b>NG-0022</b> đến quán cà phê nhưng chỉ nhớ ngày (<code>day_only</code>).
+                    </p>
+                    <p className="text-slate-600">
+                      <b>Hệ thống vận hành:</b> BFS duyệt chu trình không lặp vô hạn; PostGIS báo <code>sublocation_conflict</code> và lưu quyết định <code>Từ chối</code> kèm lý do; trường hợp thiếu giờ <code>NG-0022</code> buộc trả về <code>Chưa chắc chắn (uncertain)</code> thay vì kết luận âm/dương tính tự động.
+                    </p>
+                  </Card>
+
+                  <Card className="p-3.5 border-purple-200 bg-purple-50/40 space-y-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="font-bold text-purple-900">
+                        Mức 4 (Toàn trình) — Leo thang triệu chứng, Chuyển tiếp xúc thành Ca &amp; Cách ly đơn vị (MPX-0006)
+                      </div>
+                      {isAuthenticated && (
+                        <Button size="sm" variant="secondary" disabled={applyingCase} onClick={() => applyExampleCaseAndGo("graph", "MPX-0006")}>
+                          Đặt MPX-0006 làm F0 <ArrowRight className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
+                    </div>
+                    <p className="text-slate-700">
+                      <b>Tình huống:</b> Người tiếp xúc sốt <code>≥ 38.5°C</code> được chuyển thành ca xác định <b>MPX-0006</b>; đồng thời có ca <b>MPX-0012</b> thuộc CDC Hà Nội (<code>ORG-HN</code>) nằm ngoài phạm vi CDC TP.HCM (<code>ORG-HCM</code>).
+                    </p>
+                    <p className="text-slate-600">
+                      <b>Hệ thống vận hành:</b> Bật cờ leo thang + cảnh báo khẩn; chuyển đổi sang ca bệnh nhưng <b>bảo toàn nguyên vẹn mọi liên kết phơi nhiễm cũ</b>; khi chọn <b>MPX-0006</b> làm F0 mới trên đồ thị, toàn bộ bậc F1..Fn tự đảo lại động. Mọi truy cập chéo đơn vị hoặc xuất linelist trái quyền bị chặn <code>403</code> và ghi <code>audit_logs</code>.
+                    </p>
                   </Card>
                 </div>
               </div>

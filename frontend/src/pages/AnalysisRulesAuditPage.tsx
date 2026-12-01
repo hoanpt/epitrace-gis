@@ -221,7 +221,7 @@ export function AnalysisRulesAuditPage() {
                   {r.status === "approved" ? "Đã phê duyệt (Vận hành)" : r.status === "draft" ? "Dự thảo (Chưa kích hoạt)" : "Đã thay thế"}
                 </Badge>
               </div>
-              <div className="grid grid-cols-2 gap-2 rounded bg-slate-50 p-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 rounded bg-slate-50 p-2.5">
                 <div>Cửa sổ điều tra nguồn: <b>{r.source_investigation_window_days} ngày</b></div>
                 <div>Thời hạn theo dõi: <b>{r.followup_duration_days} ngày</b></div>
                 <div>Ủ bệnh: <b>{r.incubation_min_days}–{r.incubation_max_days} ngày</b></div>
@@ -273,7 +273,7 @@ export function AnalysisRulesAuditPage() {
                     </Badge>
                   </td>
                   <td className="px-3 py-2 font-mono">{l.entity_type}</td>
-                  <td className="px-3 py-2 text-slate-600">{l.reason || JSON.stringify(l.after_state || {})}</td>
+                  <td className="px-3 py-2 text-slate-600 max-w-xs break-words">{l.reason || JSON.stringify(l.after_state || {})}</td>
                 </tr>
               ))}
             </tbody>

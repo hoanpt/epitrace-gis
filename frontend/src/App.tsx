@@ -41,15 +41,30 @@ function MainShell() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-50">
+    <div className="min-h-screen flex flex-col bg-slate-50 overflow-x-hidden">
       <DemoBanner />
-      <header className="border-b border-slate-200 bg-white px-4 py-2 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2 font-bold text-teal-800">
-            <Activity className="h-5 w-5" />
-            <span>EpiTrace GIS</span>
+      <header className="border-b border-slate-200 bg-white px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-4 w-full lg:w-auto">
+          <div className="flex items-center justify-between w-full sm:w-auto">
+            <div className="flex items-center gap-2 font-bold text-teal-800">
+              <Activity className="h-5 w-5" />
+              <span>EpiTrace GIS</span>
+            </div>
+            <div className="flex items-center gap-1.5 sm:hidden">
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setGuideOpen(true)}
+                className="border-teal-300 bg-teal-50 text-teal-900"
+              >
+                <BookOpen className="h-3.5 w-3.5" /> Hướng dẫn
+              </Button>
+              <Button size="sm" variant="outline" onClick={logout}>
+                <LogOut className="h-3.5 w-3.5" />
+              </Button>
+            </div>
           </div>
-          <nav className="flex flex-wrap items-center gap-1">
+          <nav className="flex items-center gap-1 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0">
             {navItems
               .filter((n) => n.show)
               .map((n) => {
@@ -59,7 +74,7 @@ function MainShell() {
                   <button
                     key={n.id}
                     onClick={() => setNav(n.id)}
-                    className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition ${
                       active
                         ? "bg-teal-700 text-white"
                         : "text-slate-700 hover:bg-slate-100"
@@ -73,7 +88,7 @@ function MainShell() {
           </nav>
         </div>
 
-        <div className="flex items-center gap-2.5 text-xs">
+        <div className="hidden sm:flex items-center gap-2.5 text-xs">
           <Button
             size="sm"
             variant="outline"

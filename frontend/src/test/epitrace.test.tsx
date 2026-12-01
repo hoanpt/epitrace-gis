@@ -46,7 +46,9 @@ describe("EpiTrace GIS Vietnamese UI & Formatting", () => {
     expect(screen.getByRole("dialog", { name: /Hướng dẫn sử dụng EpiTrace GIS/i })).toBeInTheDocument();
     expect(screen.getByText(/Kiến trúc Modular Monolith trên Coolify/i)).toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole("button", { name: /2\. Ca bệnh ví dụ \(MPX-0001\)/i }));
-    expect(screen.getByText(/Ca bệnh ví dụ: MPX-0001/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /2\. 4 Ví dụ theo độ phức tạp/i }));
+    expect(screen.getByText(/4 Cấp độ phức tạp tăng dần/i)).toBeInTheDocument();
+    expect(screen.getByText(/Mức 1 \(Cơ bản\)/i)).toBeInTheDocument();
+    expect(screen.getByText(/Mức 4 \(Toàn trình\)/i)).toBeInTheDocument();
   });
 });

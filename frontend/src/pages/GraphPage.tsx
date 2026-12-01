@@ -166,17 +166,17 @@ export function GraphPage() {
   }, [graphData]);
 
   return (
-    <div className="flex h-[calc(100vh-88px)] flex-col p-4 gap-3">
-      <Card className="p-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-1.5 text-sm font-bold text-slate-900">
+    <div className="flex min-h-[calc(100vh-110px)] lg:h-[calc(100vh-88px)] flex-col p-3 sm:p-4 gap-3">
+      <Card className="p-3 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 w-full lg:w-auto">
+          <div className="flex items-center gap-1.5 text-sm font-bold text-slate-900 w-full sm:w-auto">
             <GitFork className="h-4 w-4 text-teal-700" /> Đồ thị Quan hệ Dịch tễ (BFS F0..Fn)
           </div>
 
           <select
             value={selectedOutbreakId}
             onChange={(e) => setSelectedOutbreakId(e.target.value)}
-            className="rounded border border-slate-300 px-2 py-1.5 text-xs"
+            className="w-full sm:w-auto max-w-full rounded border border-slate-300 px-2 py-1.5 text-xs"
           >
             {outbreaks.map((ob) => (
               <option key={ob.id} value={ob.id}>
@@ -185,12 +185,12 @@ export function GraphPage() {
             ))}
           </select>
 
-          <label className="text-xs flex items-center gap-1.5">
-            <span className="font-medium text-slate-700">Ca gốc (F0):</span>
+          <label className="text-xs flex flex-wrap sm:flex-nowrap items-center gap-1.5 w-full sm:w-auto">
+            <span className="font-medium text-slate-700 shrink-0">Ca gốc (F0):</span>
             <select
               value={rootCaseId}
               onChange={(e) => setRootCaseId(e.target.value)}
-              className="rounded border border-slate-300 px-2 py-1.5 text-xs font-mono"
+              className="w-full sm:w-auto max-w-full rounded border border-slate-300 px-2 py-1.5 text-xs font-mono"
             >
               {cases.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -215,7 +215,7 @@ export function GraphPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded border border-slate-300 px-2 py-1.5 text-xs"
+            className="w-full sm:w-auto rounded border border-slate-300 px-2 py-1.5 text-xs"
           >
             <option value="">Tất cả trạng thái cạnh</option>
             <option value="verified">Chỉ cạnh đã xác minh</option>
@@ -239,9 +239,9 @@ export function GraphPage() {
 
       {error && <div className="text-xs text-red-700 bg-red-50 border border-red-200 p-2 rounded">{error}</div>}
 
-      <div className="relative flex-1 rounded-lg border border-slate-200 bg-white overflow-hidden">
-        <div ref={cyRef} className="h-full w-full" />
-        <div className="absolute bottom-3 right-3 rounded border border-slate-200 bg-white/95 p-2.5 text-[11px] space-y-1 shadow-sm">
+      <div className="relative flex-1 min-h-[380px] rounded-lg border border-slate-200 bg-white overflow-hidden">
+        <div ref={cyRef} className="h-full min-h-[380px] w-full" />
+        <div className="absolute bottom-2 right-2 max-w-[calc(100%-16px)] rounded border border-slate-200 bg-white/95 p-2 text-[10px] sm:text-[11px] space-y-0.5 shadow-sm">
           <div className="font-semibold">Kiểu đường liên kết</div>
           <div className="text-teal-700">━━━ Phơi nhiễm đã xác minh</div>
           <div className="text-amber-600">╌╌╌ Chờ điều tra viên thẩm định</div>

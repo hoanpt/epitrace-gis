@@ -86,6 +86,7 @@ export function GisWorkspacePage() {
   const [pickedCoords, setPickedCoords] = useState<{ lat: number; lon: number } | null>(null);
   const [newLocName, setNewLocName] = useState("");
   const [newLocType, setNewLocType] = useState("venue");
+  const [mobilePanel, setMobilePanel] = useState<"list" | "map" | "detail">("map");
 
   // Right panel details
   const [personVisits, setPersonVisits] = useState<any[]>([]);
@@ -369,6 +370,12 @@ export function GisWorkspacePage() {
     map.setLayoutProperty("admin-line", "visibility", vis(layersVisible.administrative_boundaries));
   }, [gisData, layersVisible, timelineDayOffset]);
 
+  useEffect(() => {
+    if (mobilePanel === "map" && mapRef.current) {
+      setTimeout(() => mapRef.current?.resize(), 50);
+    }
+  }, [mobilePanel]);
+
   const combinedDirectory = useMemo(() => {
     const items: Array<any> = [];
     if (listFilter !== "contacts") {
@@ -451,9 +458,33 @@ export function GisWorkspacePage() {
   }
 
   return (
-    <div className="flex h-[calc(100vh-88px)] flex-col lg:flex-row overflow-hidden">
+    <div className="flex min-h-[calc(100vh-110px)] lg:h-[calc(100vh-88px)] flex-col lg:flex-row lg:overflow-hidden">
+      {/* MOBILE PANEL SWITCHER (< lg) */}
+      <div className="flex border-b border-slate-200 bg-white p-1.5 gap-1 lg:hidden sticky top-0 z-20">
+        {[
+          { id: "list", label: `1. Danh sách (${combinedDirectory.length})` },
+          { id: "map", label: "2. Bản đồ GIS" },
+          { id: "detail", label: "3. Chi tiết" },
+        ].map((p) => (
+          <button
+            key={p.id}
+            type="button"
+            onClick={() => setMobilePanel(p.id as any)}
+            className={`flex-1 rounded-md py-2 px-2 text-xs font-semibold transition ${
+              mobilePanel === p.id ? "bg-teal-700 text-white shadow-sm" : "bg-slate-100 text-slate-700"
+            }`}
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+
       {/* LEFT PANEL: Filters + Cases & Contacts */}
-      <aside className="w-full lg:w-80 border-r border-slate-200 bg-white flex flex-col shrink-0">
+      <aside
+        className={`${
+          mobilePanel === "list" ? "flex" : "hidden lg:flex"
+        } w-full lg:w-80 border-r border-slate-200 bg-white flex-col shrink-0 max-h-[calc(100vh-160px)] lg:max-h-none`}
+      >
         <div className="p-3 border-b border-slate-200 space-y-2">
           <div className="grid grid-cols-2 gap-2">
             <select
@@ -530,7 +561,10 @@ export function GisWorkspacePage() {
             return (
               <button
                 key={`${item.kind}-${item.id}`}
-                onClick={() => selectEntity(item.person_id, item.case_id)}
+                onClick={() => {
+                  selectEntity(item.person_id, item.case_id);
+                  setMobilePanel("detail");
+                }}
                 className={`w-full px-3 py-2.5 text-left transition hover:bg-slate-50 ${
                   active ? "bg-teal-50 border-l-4 border-teal-700" : ""
                 }`}
@@ -548,7 +582,11 @@ export function GisWorkspacePage() {
       </aside>
 
       {/* CENTER PANEL: Interactive Map + Layer Switcher + Time Slider + Manual Location Selection */}
-      <main className="relative flex-1 flex flex-col bg-slate-100">
+      <main
+        className={`${
+          mobilePanel === "map" ? "flex" : "hidden lg:flex"
+        } relative flex-1 flex-col bg-slate-100 min-h-[calc(100vh-165px)] lg:min-h-0`}
+      >
         {error && (
           <div className="bg-red-50 border-b border-red-200 px-3 py-1.5 text-xs text-red-700">{error}</div>
         )}
@@ -593,12 +631,12 @@ export function GisWorkspacePage() {
           )}
         </div>
 
-        <div className="relative flex-1 min-h-[320px]">
+        <div className="relative flex-1 min-h-[360px]">
           <div ref={mapContainerRef} className="absolute inset-0" />
 
           {/* Manual location creation overlay */}
           {pickLocationMode && (
-            <div className="absolute left-3 top-3 z-10 w-72 rounded-lg border border-teal-300 bg-white/95 p-3 shadow-md text-xs space-y-2">
+            <div className="absolute left-3 top-3 z-10 w-72 max-w-[calc(100vw-24px)] rounded-lg border border-teal-300 bg-white/95 p-3 shadow-md text-xs space-y-2">
               <div className="font-bold text-teal-900">Chọn vị trí trực tiếp trên bản đồ</div>
               <div className="text-slate-600">
                 Nhấp lên bản đồ để lấy tọa độ (không gửi địa chỉ ra dịch vụ bên ngoài).
@@ -632,15 +670,15 @@ export function GisWorkspacePage() {
           )}
 
           {/* Map Legend */}
-          <div className="absolute bottom-3 left-3 z-10 rounded-md border border-slate-200 bg-white/95 px-3 py-2 text-[11px] shadow-sm space-y-1">
+          <div className="absolute bottom-3 left-3 z-10 max-w-[calc(100%-24px)] rounded-md border border-slate-200 bg-white/95 px-2.5 py-1.5 text-[10px] sm:text-[11px] shadow-sm space-y-1">
             <div className="font-semibold text-slate-800">Chú giải GIS</div>
-            <div className="flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-red-600 inline-block" /> Ca bệnh
-              <span className="h-2.5 w-2.5 rounded-full bg-teal-600 inline-block ml-2" /> Tiếp xúc
-              <span className="h-2.5 w-2.5 rounded-full bg-orange-600 inline-block ml-2" /> Phơi nhiễm
-              <span className="h-2.5 w-2.5 rounded-full bg-indigo-600 inline-block ml-2" /> Sự kiện
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+              <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-red-600 inline-block" /> Ca bệnh</span>
+              <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-teal-600 inline-block" /> Tiếp xúc</span>
+              <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-orange-600 inline-block" /> Phơi nhiễm</span>
+              <span className="inline-flex items-center gap-1"><span className="h-2.5 w-2.5 rounded-full bg-indigo-600 inline-block" /> Sự kiện</span>
             </div>
-            <div className="flex items-center gap-3 text-slate-600">
+            <div className="flex flex-wrap items-center gap-3 text-slate-600">
               <span>━━ Lộ trình báo cáo</span>
               <span className="text-purple-700">┈┈ Lộ trình suy diễn</span>
             </div>
@@ -648,7 +686,7 @@ export function GisWorkspacePage() {
         </div>
 
         {/* Time Slider & Playback */}
-        <div className="border-t border-slate-200 bg-white px-4 py-2 flex items-center gap-3 text-xs">
+        <div className="border-t border-slate-200 bg-white px-3 sm:px-4 py-2 flex flex-wrap items-center gap-2 sm:gap-3 text-xs">
           <Button size="sm" variant="outline" onClick={() => setIsPlaying((p) => !p)}>
             {isPlaying ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
             {isPlaying ? "Tạm dừng" : "Phát dòng thời gian"}
@@ -667,7 +705,11 @@ export function GisWorkspacePage() {
       </main>
 
       {/* RIGHT PANEL: Synchronized Details + Timeline + Exposures + Verification */}
-      <aside className="w-full lg:w-96 border-l border-slate-200 bg-white overflow-y-auto p-3.5 space-y-4 shrink-0">
+      <aside
+        className={`${
+          mobilePanel === "detail" ? "block" : "hidden lg:block"
+        } w-full lg:w-96 border-l border-slate-200 bg-white overflow-y-auto p-3.5 space-y-4 shrink-0`}
+      >
         {!selectedPersonId ? (
           <div className="text-xs text-slate-500">Chọn một ca bệnh hoặc người tiếp xúc từ danh sách hoặc bản đồ.</div>
         ) : (
