@@ -10,10 +10,11 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-epitrace} -d ${POSTGRES_DB:-epitrace_gis}"]
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -p 5432 -U ${POSTGRES_USER:-epitrace} -d ${POSTGRES_DB:-epitrace_gis}"]
       interval: 5s
       timeout: 5s
-      retries: 15
+      retries: 20
+      start_period: 10s
 
   backend:
     build:
@@ -38,8 +39,8 @@ services:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/v1/health')"]
       interval: 10s
       timeout: 5s
-      retries: 10
-      start_period: 15s
+      retries: 12
+      start_period: 30s
 
   frontend:
     build:

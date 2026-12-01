@@ -843,6 +843,7 @@ def seed_database(db: Session) -> None:
     db.add(fu_12)
 
     # Contacts 13..51 (39 persons -> total 40 contacts including NG-0013)
+    followups_created: list[tuple[int, ContactFollowup, bool]] = []
     for c_idx in range(13, 52):
         exp = contact_exposures[c_idx]
         last_exp = exp.exposure_end_at
@@ -864,6 +865,10 @@ def seed_database(db: Session) -> None:
             rule_version_id=mpox_rule_approved.id,
         )
         db.add(fu)
+        followups_created.append((c_idx, fu, esc))
+    db.flush()
+
+    for c_idx, fu, esc in followups_created:
         db.add(
             DailyMonitoring(
                 id=_uid(f"dm.{c_idx}.1"),
